@@ -87,7 +87,7 @@
 
                     <x-form-select id="sex" label="Sex" required wire:model.live="sex">
                         @foreach ($this->sexOptions() as $option)
-                            <option value="{{ $option->value }}">{{ $option->label() }} ({{ $option->farmTerm() }})</option>
+                            <option value="{{ $option->value }}">{{ $option === App\Enums\Sex::Unknown ? $option->label() : $option->label().' ('.$option->farmTerm().')' }}</option>
                         @endforeach
                     </x-form-select>
 

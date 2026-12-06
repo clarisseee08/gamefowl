@@ -10,6 +10,13 @@
     $offspringEmptyLine = $breeding->eggs_hatched > 0
         ? $breeding->eggs_hatched.' '.Str::plural('egg', $breeding->eggs_hatched).' hatched. Register them to add them as bird records.'
         : 'Nothing hatched from this mating.';
+
+    // Each count names its base rate and, once known, the day it was recorded.
+    $recorded = fn ($date): string => $date ? ' · recorded '.$date->format('j M Y') : '';
+    $fertileCaption = ($rate($breeding->fertilityRate()) ? $rate($breeding->fertilityRate()).' of eggs set' : 'No eggs set yet')
+        .$recorded($breeding->fertile_recorded_on);
+    $hatchedCaption = ($rate($breeding->hatchRate()) ? $rate($breeding->hatchRate()).' of fertile' : 'No fertile eggs yet')
+        .$recorded($breeding->hatched_recorded_on);
 @endphp
 
 {{--
@@ -60,9 +67,9 @@
         <x-ui.kpi-tile label="Eggs set" icon="clipboard-list" :value="number_format($breeding->eggs_set)"
                        caption="Eggs put under the hen or into the incubator" />
         <x-ui.kpi-tile label="Fertile" icon="circle-check" :value="number_format($breeding->eggs_fertile)"
-                       :caption="$rate($breeding->fertilityRate()) ? $rate($breeding->fertilityRate()).' of eggs set' : 'No eggs set yet'" />
+                       :caption="$fertileCaption" />
         <x-ui.kpi-tile label="Hatched" icon="heart" :value="number_format($breeding->eggs_hatched)"
-                       :caption="$rate($breeding->hatchRate()) ? $rate($breeding->hatchRate()).' of fertile' : 'No fertile eggs yet'" />
+                       :caption="$hatchedCaption" />
         <x-ui.kpi-tile label="End to end" icon="arrow-up-right" :value="$rate($breeding->overallHatchRate())"
                        :caption="$breeding->overallHatchRate() !== null
                             ? $breeding->eggs_hatched.' of '.$breeding->eggs_set.' '.Str::plural('egg', $breeding->eggs_set).' set reached hatch'
@@ -170,10 +177,12 @@
                     Each chick will be created with
                     <strong class="font-semibold text-foreground">{{ $breeding->sire?->name ?? 'Bird removed' }}</strong> as its sire and
                     <strong class="font-semibold text-foreground">{{ $breeding->dam?->name ?? 'Bird removed' }}</strong> as its dam, so it appears in the
-                    family tree straight away. You can rename and band them afterwards.
+                    family tree straight away. Their sex is not asked for here - a chick
+                    cannot be sexed at hatch - so each is recorded as not yet sexed; open the
+                    bird and use Edit to set it, rename it and band it later.
                 </p>
 
-                <div class="mt-4 grid max-w-3xl gap-4 sm:grid-cols-3">
+                <div class="mt-4 grid max-w-3xl gap-4 sm:grid-cols-2">
                     <div>
                         <label for="generateCount" class="d-fieldset-legend">How many</label>
                         <input id="generateCount" type="number" min="1" max="{{ max(1, $unregistered) }}" inputmode="numeric"
@@ -181,15 +190,6 @@
                                @error('generateCount') aria-invalid="true" aria-describedby="generateCount-error" @enderror
                                class="d-input w-full datum mt-1 @error('generateCount') d-input-error @enderror">
                         @error('generateCount') <p id="generateCount-error" class="mt-1.5 text-[13px] lg:text-[11px] font-medium text-error" role="alert">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <x-form-select id="generateSex" label="Sex" wire:model="generateSex"
-                                       help="Change individually later if the batch is mixed.">
-                            @foreach (App\Enums\Sex::cases() as $option)
-                                <option value="{{ $option->value }}">{{ $option->label() }}</option>
-                            @endforeach
-                        </x-form-select>
                     </div>
 
                     <div>

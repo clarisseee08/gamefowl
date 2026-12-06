@@ -498,7 +498,7 @@ final class Form extends Component
     /** @return array<int, Sex> */
     public function sexOptions(): array
     {
-        return Sex::cases();
+        return StoreBroodcockRequest::allowedSexes($this->broodcock);
     }
 
     /** @return array<int, BroodcockStatus> */

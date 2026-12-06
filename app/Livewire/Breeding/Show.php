@@ -6,12 +6,10 @@ namespace App\Livewire\Breeding;
 
 use App\Actions\Breeding\GenerateOffspring;
 use App\Enums\BroodcockClass;
-use App\Enums\Sex;
 use App\Models\BreedingRecord;
 use App\Models\Broodcock;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use RuntimeException;
@@ -24,8 +22,6 @@ final class Show extends Component
     public bool $generating = false;
 
     public int $generateCount = 1;
-
-    public string $generateSex = '';
 
     public ?string $generateDateHatched = null;
 
@@ -94,7 +90,6 @@ final class Show extends Component
         $this->authorize('view', $record);
 
         $this->record = $record;
-        $this->generateSex = Sex::Male->value;
     }
 
     #[Computed]
@@ -142,7 +137,10 @@ final class Show extends Component
         $this->authorize('generateOffspring', $this->record);
 
         $this->generateCount = max(1, $this->record->unregisteredOffspring());
-        $this->generateDateHatched = $this->record->mating_date->copy()->addDays(21)->toDateString();
+        // The hatch date on record when there is one; otherwise the usual
+        // 21 days of incubation after the mating, for the keeper to correct.
+        $this->generateDateHatched = ($this->record->hatched_recorded_on
+            ?? $this->record->mating_date->copy()->addDays(21))->toDateString();
         $this->generating = true;
     }
 
@@ -152,15 +150,15 @@ final class Show extends Component
 
         $this->validate([
             'generateCount' => ['required', 'integer', 'min:1', 'max:'.max(1, $this->record->unregisteredOffspring())],
-            'generateSex' => ['required', Rule::enum(Sex::class)],
             'generateDateHatched' => ['nullable', 'date', 'before_or_equal:today'],
         ], [
             'generateCount.max' => 'You cannot register more chicks than this hatch produced.',
         ]);
 
         try {
+            // No sex: a chick cannot be sexed at hatch, so it is registered
+            // "Not yet sexed" and set on Edit later (see App\Enums\Sex).
             $created = $action->handle($this->record, $this->generateCount, [
-                'sex' => Sex::from($this->generateSex),
                 'date_hatched' => $this->generateDateHatched,
                 'class' => BroodcockClass::Ordinary,
             ]);

@@ -176,21 +176,40 @@
                      database. These four are wire:model.live because the rates
                      below recompute as you type. Undebounced it is one server
                      round trip PER KEYSTROKE against Supabase in Tokyo. --}}
+                {{-- Fertile and hatched each carry the DATE they were recorded
+                     beside the count (the adviser's instruction after the first
+                     defence). Counting fills in today; change it when entering
+                     a count late. --}}
                 <div class="mt-6 space-y-6">
                     @foreach ([
-                        ['eggs_set', 'Eggs Set', 'Total eggs put in the incubator.'],
-                        ['eggs_fertile', 'Fertile Eggs', 'Of those, how many were fertile.'],
-                        ['eggs_hatched', 'Eggs Hatched', 'How many chicks actually hatched. After saving, use Register chicks on the next page to add them as birds.'],
-                    ] as [$field, $label, $help])
-                        <div>
-                            <label for="{{ $field }}" class="d-fieldset-legend">{{ $label }}</label>
-                            <input id="{{ $field }}" type="number" min="0" inputmode="numeric"
-                                   wire:model.live.debounce.400ms="{{ $field }}"
-                                   aria-describedby="{{ $field }}-help @error($field) {{ $field }}-error @enderror"
-                                   @error($field) aria-invalid="true" @enderror
-                                   class="d-input w-full datum mt-1 sm:max-w-[12rem] @error($field) d-input-error @enderror">
-                            <p id="{{ $field }}-help" class="d-label mt-1">{{ $help }}</p>
-                            @error($field) <p id="{{ $field }}-error" class="mt-1.5 text-[13px] lg:text-[11px] font-medium text-error" role="alert">{{ $message }}</p> @enderror
+                        ['eggs_set', 'Eggs Set', 'Total eggs put in the incubator.', null, null, null],
+                        ['eggs_fertile', 'Fertile Eggs', 'Of those, how many were fertile.',
+                            'fertile_recorded_on', 'Fertile Eggs Recorded On', 'The day the eggs were checked and the fertile ones counted.'],
+                        ['eggs_hatched', 'Eggs Hatched', 'How many chicks actually hatched. After saving, use Register chicks on the next page to add them as birds.',
+                            'hatched_recorded_on', 'Hatched Eggs Recorded On', 'The day the chicks hatched and were counted.'],
+                    ] as [$field, $label, $help, $dateField, $dateLabel, $dateHelp])
+                        <div @class(['grid gap-4 sm:grid-cols-2' => $dateField])>
+                            <div>
+                                <label for="{{ $field }}" class="d-fieldset-legend">{{ $label }}</label>
+                                <input id="{{ $field }}" type="number" min="0" inputmode="numeric"
+                                       wire:model.live.debounce.400ms="{{ $field }}"
+                                       aria-describedby="{{ $field }}-help @error($field) {{ $field }}-error @enderror"
+                                       @error($field) aria-invalid="true" @enderror
+                                       class="d-input w-full datum mt-1 sm:max-w-[12rem] @error($field) d-input-error @enderror">
+                                <p id="{{ $field }}-help" class="d-label mt-1">{{ $help }}</p>
+                                @error($field) <p id="{{ $field }}-error" class="mt-1.5 text-[13px] lg:text-[11px] font-medium text-error" role="alert">{{ $message }}</p> @enderror
+                            </div>
+
+                            @if ($dateField)
+                                <div>
+                                    <label for="{{ $dateField }}" class="d-fieldset-legend">{{ $dateLabel }}</label>
+                                    <x-ui.date-picker :id="$dateField" wire:model="{{ $dateField }}" max="today"
+                                                       :describedby="$dateField.'-help'.($errors->has($dateField) ? ' '.$dateField.'-error' : '')"
+                                                       class="mt-1 sm:max-w-[16rem]" />
+                                    <p id="{{ $dateField }}-help" class="d-label mt-1">{{ $dateHelp }}</p>
+                                    @error($dateField) <p id="{{ $dateField }}-error" class="mt-1.5 text-[13px] lg:text-[11px] font-medium text-error" role="alert">{{ $message }}</p> @enderror
+                                </div>
+                            @endif
                         </div>
                     @endforeach
                 </div>

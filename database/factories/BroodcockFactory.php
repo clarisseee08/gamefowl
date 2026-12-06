@@ -45,7 +45,9 @@ class BroodcockFactory extends Factory
             'breed' => fake()->randomElement(self::BREEDS),
             'bloodline' => fake()->randomElement(self::BLOODLINES),
             'class' => fake()->randomElement(BroodcockClass::cases()),
-            'sex' => fake()->randomElement(Sex::cases()),
+            // known(), not cases(): an unsexed bird is a just-registered
+            // chick, and a test that wants one asks for it by name.
+            'sex' => fake()->randomElement(Sex::known()),
             'date_hatched' => $hatched,
             'date_acquired' => fake()->dateTimeBetween($hatched, 'now'),
             'weight' => fake()->randomFloat(2, 1.8, 3.2),

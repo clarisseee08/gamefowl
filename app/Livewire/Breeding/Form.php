@@ -82,6 +82,12 @@ final class Form extends Component
 
     public int $eggs_hatched = 0;
 
+    /** The day the fertile eggs were counted (YYYY-MM-DD). */
+    public ?string $fertile_recorded_on = null;
+
+    /** The day the eggs hatched and were counted (YYYY-MM-DD). */
+    public ?string $hatched_recorded_on = null;
+
     // No offspring_count here. How many chicks are registered is counted by
     // GenerateOffspring as it creates the birds; a typed number hid the
     // Register chicks button and left the sire's Offspring tab empty.
@@ -102,7 +108,9 @@ final class Form extends Component
                 'mating_date' => $record->mating_date->toDateString(),
                 'eggs_set' => $record->eggs_set,
                 'eggs_fertile' => $record->eggs_fertile,
+                'fertile_recorded_on' => $record->fertile_recorded_on?->toDateString(),
                 'eggs_hatched' => $record->eggs_hatched,
+                'hatched_recorded_on' => $record->hatched_recorded_on?->toDateString(),
                 'notes' => $record->notes,
             ]);
 
@@ -143,6 +151,26 @@ final class Form extends Component
     public function updated(string $property): void
     {
         $this->validateOnly($property);
+    }
+
+    /**
+     * Counting the fertile eggs is recording them, so the date it happened
+     * starts as today - the keeper changes it when entering a count late.
+     * Only into an empty date: a date already chosen is never overwritten.
+     */
+    public function updatedEggsFertile(): void
+    {
+        if ($this->eggs_fertile > 0 && blank($this->fertile_recorded_on)) {
+            $this->fertile_recorded_on = today()->toDateString();
+        }
+    }
+
+    /** As updatedEggsFertile, for the hatch. */
+    public function updatedEggsHatched(): void
+    {
+        if ($this->eggs_hatched > 0 && blank($this->hatched_recorded_on)) {
+            $this->hatched_recorded_on = today()->toDateString();
+        }
     }
 
     public function updatedSireChoice(?string $value): void

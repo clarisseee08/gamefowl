@@ -41,6 +41,23 @@ class StoreBroodcockRequest extends FormRequest
      *                                     prevent self-parenting.
      * @return array<string, mixed>
      */
+    /**
+     * The sexes the form may save for this bird.
+     *
+     * Male or female, always. "Not yet sexed" only for a bird that is still
+     * unsexed - a chick from Register chicks being edited before its sex is
+     * known - so a new bird is always given a sex, and a sexed one is never
+     * set back to unknown.
+     *
+     * @return list<Sex>
+     */
+    public static function allowedSexes(?Broodcock $broodcock = null): array
+    {
+        return $broodcock?->sex === Sex::Unknown
+            ? [...Sex::known(), Sex::Unknown]
+            : Sex::known();
+    }
+
     public static function rulesFor(
         ?Broodcock $broodcock = null,
         bool $sireIsExternal = false,
@@ -73,7 +90,7 @@ class StoreBroodcockRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'bloodline' => ['nullable', 'string', 'max:120'],
             'class' => ['required', Rule::enum(BroodcockClass::class)],
-            'sex' => ['required', Rule::enum(Sex::class)],
+            'sex' => ['required', Rule::enum(Sex::class)->only(self::allowedSexes($broodcock))],
             'date_hatched' => ['nullable', 'date', 'before_or_equal:today'],
             'date_acquired' => ['nullable', 'date', 'before_or_equal:today', 'after_or_equal:date_hatched'],
             'weight' => ['nullable', 'numeric', 'min:0', 'max:999.99'],

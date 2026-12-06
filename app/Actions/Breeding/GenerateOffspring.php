@@ -28,7 +28,7 @@ final class GenerateOffspring
 {
     /**
      * @param  int  $count  How many chicks to register.
-     * @param  array<string, mixed>  $defaults  Shared attributes (sex, date hatched, bloodline, class...).
+     * @param  array<string, mixed>  $defaults  Shared attributes (date hatched, bloodline, class...; sex defaults to not yet sexed).
      * @return Collection<int, Broodcock>
      */
     public function handle(BreedingRecord $record, int $count, array $defaults = []): Collection
@@ -74,7 +74,11 @@ final class GenerateOffspring
 
             $created = new Collection;
             $startIndex = $locked->offspring_count;
-            $hatched = $defaults['date_hatched'] ?? $locked->mating_date->copy()->addDays(21);
+            // The hatch date given, else the one recorded on the mating, else
+            // the usual 21 days of incubation after it.
+            $hatched = $defaults['date_hatched']
+                ?? $locked->hatched_recorded_on
+                ?? $locked->mating_date->copy()->addDays(21);
 
             for ($i = 0; $i < $count; $i++) {
                 $created->push(Broodcock::create([
@@ -86,11 +90,10 @@ final class GenerateOffspring
                     'breed' => $defaults['breed'] ?? $sire->breed ?? $dam->breed,
                     'bloodline' => $bloodline,
                     'class' => $defaults['class'] ?? BroodcockClass::Ordinary,
-                    // One sex for the whole batch: Register chicks asks for
-                    // it, and a mixed hatch is registered in two batches or
-                    // corrected bird by bird later. Male is only the fallback
-                    // for callers that pass none - the column requires a value.
-                    'sex' => $defaults['sex'] ?? Sex::Male,
+                    // Not yet sexed unless a caller says otherwise: a chick
+                    // cannot be sexed at hatch, so Register chicks no longer
+                    // asks, and each bird's sex is set on Edit once it shows.
+                    'sex' => $defaults['sex'] ?? Sex::Unknown,
                     'date_hatched' => $hatched,
                     // A chick hatched on the farm is acquired the day it hatches.
                     'date_acquired' => $defaults['date_acquired'] ?? $hatched,

@@ -8,6 +8,7 @@ use App\Enums\Sex;
 use App\Models\BreedingRecord;
 use App\Models\Broodcock;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Fluent;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -96,6 +97,27 @@ class StoreBreedingRecordRequest extends FormRequest
                 },
             ],
 
+            // When each count was recorded. Asked for once the count is above
+            // zero - a mating is often entered before the eggs are checked -
+            // and only between the mating and today, with the hatch never
+            // before the fertility check. Mirrors the CHECK constraints in
+            // add_egg_record_dates_to_breeding_records_table.
+            'fertile_recorded_on' => [
+                'nullable', 'required_unless:eggs_fertile,0', 'date',
+                'after_or_equal:mating_date', 'before_or_equal:today',
+            ],
+            'hatched_recorded_on' => [
+                'nullable', 'required_unless:eggs_hatched,0', 'date',
+                'after_or_equal:mating_date', 'before_or_equal:today',
+                // Only once the fertility date is there: compared against an
+                // empty field, after_or_equal always fails, and the missing
+                // fertility date already has its own message.
+                Rule::when(
+                    fn (Fluent $input): bool => filled($input->get('fertile_recorded_on')),
+                    ['after_or_equal:fertile_recorded_on'],
+                ),
+            ],
+
             'notes' => ['nullable', 'string', 'max:5000'],
         ];
     }
@@ -169,6 +191,8 @@ class StoreBreedingRecordRequest extends FormRequest
             'eggs_set' => 'eggs set',
             'eggs_fertile' => 'fertile eggs',
             'eggs_hatched' => 'eggs hatched',
+            'fertile_recorded_on' => 'date the fertile eggs were recorded',
+            'hatched_recorded_on' => 'date the hatched eggs were recorded',
             'notes' => 'notes',
         ];
     }
@@ -193,6 +217,12 @@ class StoreBreedingRecordRequest extends FormRequest
             'eggs_fertile.lte' => 'Fertile eggs cannot be more than the number of eggs set.',
             'eggs_hatched.lte' => 'Eggs hatched cannot be more than the number of fertile eggs.',
             'mating_date.before_or_equal' => 'The mating date cannot be in the future.',
+            'fertile_recorded_on.required_unless' => 'Enter the date the fertile eggs were recorded.',
+            'fertile_recorded_on.after_or_equal' => 'The fertile eggs cannot be recorded before the mating date.',
+            'fertile_recorded_on.before_or_equal' => 'The date the fertile eggs were recorded cannot be in the future.',
+            'hatched_recorded_on.required_unless' => 'Enter the date the hatched eggs were recorded.',
+            'hatched_recorded_on.after_or_equal' => 'The hatched eggs cannot be recorded before the mating date or before the fertile eggs.',
+            'hatched_recorded_on.before_or_equal' => 'The date the hatched eggs were recorded cannot be in the future.',
         ];
     }
 }
