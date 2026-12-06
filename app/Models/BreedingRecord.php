@@ -30,7 +30,9 @@ class BreedingRecord extends Model
         'mating_date',
         'eggs_set',
         'eggs_fertile',
+        'fertile_recorded_on',
         'eggs_hatched',
+        'hatched_recorded_on',
         'offspring_count',
         'notes',
         'recorded_by',
@@ -43,7 +45,9 @@ class BreedingRecord extends Model
             'mating_date' => 'date',
             'eggs_set' => 'integer',
             'eggs_fertile' => 'integer',
+            'fertile_recorded_on' => 'date',
             'eggs_hatched' => 'integer',
+            'hatched_recorded_on' => 'date',
             'offspring_count' => 'integer',
         ];
     }
@@ -53,7 +57,7 @@ class BreedingRecord extends Model
         return LogOptions::defaults()
             ->logOnly([
                 'sire_id', 'dam_id', 'mating_date', 'eggs_set', 'eggs_fertile',
-                'eggs_hatched', 'offspring_count', 'notes',
+                'fertile_recorded_on', 'eggs_hatched', 'hatched_recorded_on', 'offspring_count', 'notes',
             ])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs()

@@ -35,7 +35,8 @@ final class OffspringCountTest extends TestCase
     /**
      * A mating with 4 hatched chicks whose dates the edit form accepts: the
      * factory's random dates can put a mating before its sire hatched, which
-     * the form rightly refuses on save.
+     * the form rightly refuses on save. It carries the days its fertile and
+     * hatched eggs were recorded, which the form asks for once counted.
      */
     private function hatch(): BreedingRecord
     {
@@ -44,6 +45,8 @@ final class OffspringCountTest extends TestCase
             'dam_id' => Broodcock::factory()->create(['sex' => Sex::Female, 'date_hatched' => today()->subYears(3)])->id,
             'mating_date' => today()->subMonths(2),
             'eggs_set' => 8, 'eggs_fertile' => 6, 'eggs_hatched' => 4, 'offspring_count' => 0,
+            'fertile_recorded_on' => today()->subMonths(2)->addDays(7),
+            'hatched_recorded_on' => today()->subMonths(2)->addDays(21),
         ]);
     }
 

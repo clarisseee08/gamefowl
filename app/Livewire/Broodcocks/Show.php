@@ -71,10 +71,13 @@ final class Show extends Component
         }
     }
 
-    /** Hens do not fight, so only a broodcock has a performance record. */
+    /**
+     * Hens do not fight, so only a broodcock has a performance record - and a
+     * chick not yet sexed is not one yet.
+     */
     public function hasPerformance(): bool
     {
-        return $this->broodcock->sex !== Sex::Female;
+        return $this->broodcock->sex === Sex::Male;
     }
 
     /**

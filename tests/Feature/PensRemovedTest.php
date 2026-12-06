@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Enums\Sex;
 use App\Livewire\Breeding\Show;
 use App\Models\BreedingRecord;
 use App\Models\Broodcock;
@@ -47,7 +46,6 @@ final class PensRemovedTest extends TestCase
             ->call('startGenerating')
             ->assertDontSee('generatePenId', false)
             ->assertDontSee('Not assigned')
-            ->set('generateSex', Sex::Male->value)
             ->call('generate')
             ->assertHasNoErrors();
 
