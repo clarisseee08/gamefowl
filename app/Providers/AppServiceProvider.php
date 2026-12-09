@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Models\User;
 use App\Support\CachedUserProvider;
 use App\Support\FarmProfile;
+use App\Support\ReconnectingPostgresConnector;
 use App\Support\RowLevelSecurity;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +22,10 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Every PostgreSQL connection opens through this, so a reused
+        // connection the pooler has dropped is replaced instead of failing
+        // every request until a restart - see the class.
+        $this->app->bind('db.connector.pgsql', ReconnectingPostgresConnector::class);
     }
 
     public function boot(): void
